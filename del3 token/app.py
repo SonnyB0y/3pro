@@ -1,9 +1,10 @@
+import secrets
+
 import yaml
-from flask import current_app
 from apiflask import APIFlask, HTTPTokenAuth, Schema, abort
 from apiflask.fields import Integer, String
 from authlib.jose import JoseError, jwt
-import secrets
+from flask import current_app
 
 app = APIFlask(__name__)
 auth = HTTPTokenAuth(scheme='Bearer')

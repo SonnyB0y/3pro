@@ -1,0 +1,18 @@
+sprit:
+  id:
+    1:
+      hospital: Riget
+      lokale: 1 
+      beholdning: 40 
+    2:
+      hospital: Bispebjerg
+      lokale: 134 
+      beholdning: 60 
+    3:
+      hospital: Faxe
+      lokale: 45 
+      beholdning: 100 
+    4:
+      hospital: Faxe
+      lokale: 42 
+      beholdning: 34 
