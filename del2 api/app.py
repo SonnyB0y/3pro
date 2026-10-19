@@ -1,8 +1,9 @@
 import yaml
 from apiflask import APIFlask, Schema
-from apiflask.fields import String, Integer
+from apiflask.fields import Integer, String
 
 app = APIFlask(__name__)
+
 
 class PatientIn(Schema):
     first_name = String(required=True)
@@ -35,8 +36,8 @@ def add_new_patient(json_data):
 
     print(json_data)
     data = read_yaml()
-    new = data.get("patients").get("id")
-    new.setdefault(len(new) + 1, json_data)
+    new = data.setdefault("patients", {}).setdefault("id", {})
+    new[len(new) + 1] = json_data
     write_yaml(data)
     return {'message': 'created'}, 201
 

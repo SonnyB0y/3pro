@@ -19,3 +19,17 @@ patients:
       first_name: Josefine
       gender: Female
       last_name: Larsen
+    4:
+      age: 10
+      allergies: strings
+      blood_type: stringy
+      first_name: string
+      gender: rather not say
+      last_name: stringison
+    5:
+      age: 10
+      allergies: strings
+      blood_type: stringy
+      first_name: string
+      gender: rather not say
+      last_name: stringison
