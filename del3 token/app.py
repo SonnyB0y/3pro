@@ -1,14 +1,15 @@
 import yaml
+from flask import current_app
+from apiflask import APIFlask, HTTPTokenAuth, Schema, abort
+from apiflask.fields import Integer, String
+from authlib.jose import JoseError, jwt
 import secrets
-from flask import current_app, abort
-from flask_httpauth import HTTPTokenAuth
-from apiflask import APIFlask, Schema
-from apiflask.fields import String, Integer
-from jose import jwt, JWTError
 
 app = APIFlask(__name__)
 auth = HTTPTokenAuth(scheme='Bearer')
 app.config['SECRET_KEY'] = secrets.token_bytes(32)
+
+
 class PatientIn(Schema):
     first_name = String(required=True)
     last_name = String(required=True)
@@ -24,21 +25,21 @@ class User:
         self.secret = secret
 
     def get_token(self):
-        header = {'alg': 'HS256'}
-        payload = {
-            'id': self.id}
-        return jwt.encode(header, payload, current_app.config['SECRET_KEY']).decode('utf-8')
+        header = {'alg' : 'HS256'}
+        payload = {'id' : self.id}
+        return jwt.encode(header, payload, current_app.config['SECRET_KEY']).decode()
 
 class Token(Schema):
     token = String()
+    
 
-users = {
-    1: User(1, 'secret1'),
-    2: User(2, 'secret2'),
-    3: User(3, 'secret3')
-} 
+users = [
+    User(1, 'secret1'),
+    User(2, 'secret2'),
+    User(3, 'secret3')
+]
 
-def get_user_by_id(id: int) -> User | None:
+def get_user_by_id(id : int) -> User | None:
     return tuple(filter(lambda u: u.id == id, users))[0]
 
 
@@ -84,7 +85,7 @@ def verify_token(token :str) -> User | None:
         )
         id = data['id']
         user = get_user_by_id(id)
-    except JWTError:
+    except JoseError:
         return None
     except IndexError:
         return None

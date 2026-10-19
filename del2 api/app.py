@@ -18,7 +18,7 @@ class PatientIn(Schema):
 
 def read_yaml():
     with open("patient.yml") as yaml_file:
-        yaml_data = yaml.safe_load(yaml_file)
+        yaml_data = yaml.load(yaml_file)
         return yaml_data
 
 
