@@ -1,8 +1,12 @@
-"""To adskilte PostgreSQL-databaser: spritbeholdning og video.
+"""PostgreSQL: spritniveau (historik i sprit_tilstand) og video (sessions).
 
 Forbindelse styres med miljøvariabler:
   PG_HOST (localhost), PG_PORT (5432), PG_USER (postgres), PG_PASS,
-  PG_DB_INVENTORY (inventory), PG_DB_VIDEO (video)
+  PG_DB_INVENTORY (spritbeholdning), PG_DB_VIDEO (video)
+Identifikation af enheden (skrives i hver række):
+  BEHOLDER_ID (1), HOSPITAL ("Hospital"), LOKALE ("Lokale 1")
+Grænse for "ved at løbe tør" i procent:
+  LAV_GRAENSE (20)
 """
 import os
 from contextlib import closing
@@ -12,86 +16,79 @@ import psycopg2
 PG = dict(
     host=os.getenv("PG_HOST", "localhost"),
     port=int(os.getenv("PG_PORT", "5432")),
-    user=os.getenv("PG_USER", "postgres"),
-    password=os.getenv("PG_PASS", ""),
+    user=os.getenv("PG_USER", "sorent"),
+    password=os.getenv("PG_PASS", "torskerogn"),
 )
-INV_DB = os.getenv("PG_DB_INVENTORY", "inventory")
+INV_DB = os.getenv("PG_DB_INVENTORY", "spritbeholdning")
 VID_DB = os.getenv("PG_DB_VIDEO", "video")
+
+BEHOLDER_ID = int(os.getenv("BEHOLDER_ID", "1"))
+HOSPITAL = os.getenv("HOSPITAL", "Rigshospitalet, Biokemisk Afd.")
+LOKALE = os.getenv("LOKALE", "Stue 42")
+LAV_GRAENSE = int(os.getenv("LAV_GRAENSE", "20"))
 
 
 def _conn(dbname):
     return psycopg2.connect(dbname=dbname, connect_timeout=5, **PG)
 
 
-def init(capacity_ml=500.0):
+def init():
+    """Opretter manglende tabeller og viewet sprit_status.
+    sprit_tilstand bliver en historik: primærnøglen på beholder_id fjernes, så samme
+    beholder kan have mange målinger."""
     with closing(_conn(INV_DB)) as c, c, c.cursor() as cur:
-        cur.execute("""
-        CREATE TABLE IF NOT EXISTS stock(
-            id          INTEGER PRIMARY KEY CHECK (id = 1),
-            ml_left     DOUBLE PRECISION NOT NULL,
-            capacity_ml DOUBLE PRECISION NOT NULL);
-        CREATE TABLE IF NOT EXISTS events(
-            id       BIGSERIAL PRIMARY KEY,
-            ts       TIMESTAMPTZ NOT NULL DEFAULT now(),
-            kind     TEXT NOT NULL CHECK (kind IN ('dispense','refill','supply')),
-            ml       DOUBLE PRECISION,
-            ml_left  DOUBLE PRECISION,
-            supply_v DOUBLE PRECISION);
-        CREATE INDEX IF NOT EXISTS events_ts_idx ON events(ts);
+        cur.execute(f"""
+        CREATE TABLE IF NOT EXISTS sprit_tilstand(
+            beholder_id integer,
+            hospital    text,
+            lokale      text,
+            indhold     integer,
+            created_at  timestamp without time zone DEFAULT now());
+        ALTER TABLE sprit_tilstand DROP CONSTRAINT IF EXISTS sprit_tilstand_pkey;
+        CREATE INDEX IF NOT EXISTS sprit_tilstand_beholder_tid
+            ON sprit_tilstand(beholder_id, created_at DESC);
+        -- seneste måling pr. beholder; lav = ved at løbe tør
+        CREATE OR REPLACE VIEW sprit_status AS
+            SELECT DISTINCT ON (beholder_id)
+                   beholder_id, hospital, lokale, indhold, created_at,
+                   indhold <= {LAV_GRAENSE} AS lav
+            FROM sprit_tilstand
+            ORDER BY beholder_id, created_at DESC;
         """)
-        cur.execute("INSERT INTO stock VALUES (1, %s, %s) ON CONFLICT (id) DO NOTHING",
-                    (capacity_ml, capacity_ml))
     with closing(_conn(VID_DB)) as c, c, c.cursor() as cur:
         cur.execute("""
         CREATE TABLE IF NOT EXISTS sessions(
-            id                BIGSERIAL PRIMARY KEY,
-            ts_start          TIMESTAMPTZ NOT NULL DEFAULT now(),
-            ts_end            TIMESTAMPTZ,
-            dispense_event_id BIGINT,           -- reference til inventory.events.id
-            rub_seconds       DOUBLE PRECISION,
-            approved          BOOLEAN,
-            file_path         TEXT);
-        CREATE INDEX IF NOT EXISTS sessions_ts_idx ON sessions(ts_start);
+            id          BIGSERIAL PRIMARY KEY,
+            beholder_id integer,
+            hospital    text,
+            lokale      text,
+            ts_start    timestamp without time zone DEFAULT now(),
+            ts_end      timestamp without time zone,
+            rub_seconds double precision,
+            approved    boolean,
+            file_path   text);
+        -- en ældre sessions-tabel kan mangle disse kolonner
+        ALTER TABLE sessions ADD COLUMN IF NOT EXISTS beholder_id integer;
+        ALTER TABLE sessions ADD COLUMN IF NOT EXISTS hospital text;
+        ALTER TABLE sessions ADD COLUMN IF NOT EXISTS lokale text;
         """)
 
 
-# ---------- Spritbeholdning ----------
-def log_dispense(ml):
-    """Returnerer (event_id, ml_left). Opdatering og log sker i én transaktion."""
+# ---------- Spritniveau ----------
+def log_level(indhold):
+    """Gemmer en ny måling (historik). indhold = fyldning i procent (0-100)."""
     with closing(_conn(INV_DB)) as c, c, c.cursor() as cur:
-        cur.execute("UPDATE stock SET ml_left = GREATEST(0, ml_left - %s) "
-                    "WHERE id = 1 RETURNING ml_left", (ml,))
-        left = cur.fetchone()[0]
-        cur.execute("INSERT INTO events(kind, ml, ml_left) VALUES ('dispense', %s, %s) "
-                    "RETURNING id", (ml, left))
-        return cur.fetchone()[0], left
-
-
-def refill():
-    with closing(_conn(INV_DB)) as c, c, c.cursor() as cur:
-        cur.execute("UPDATE stock SET ml_left = capacity_ml WHERE id = 1 "
-                    "RETURNING capacity_ml")
-        cap = cur.fetchone()[0]
-        cur.execute("INSERT INTO events(kind, ml, ml_left) VALUES ('refill', %s, %s)",
-                    (cap, cap))
-
-
-def log_supply(volts):
-    with closing(_conn(INV_DB)) as c, c, c.cursor() as cur:
-        cur.execute("INSERT INTO events(kind, supply_v) VALUES ('supply', %s)", (volts,))
-
-
-def ml_left():
-    with closing(_conn(INV_DB)) as c, c.cursor() as cur:
-        cur.execute("SELECT ml_left FROM stock WHERE id = 1")
-        return cur.fetchone()[0]
+        cur.execute("INSERT INTO sprit_tilstand(beholder_id, hospital, lokale, indhold, created_at) "
+                    "VALUES (%s, %s, %s, %s, now())",
+                    (BEHOLDER_ID, HOSPITAL, LOKALE, int(indhold)))
 
 
 # ---------- Video ----------
-def start_session(dispense_event_id, file_path):
+def start_session(file_path):
     with closing(_conn(VID_DB)) as c, c, c.cursor() as cur:
-        cur.execute("INSERT INTO sessions(dispense_event_id, file_path) VALUES (%s, %s) "
-                    "RETURNING id", (dispense_event_id, file_path))
+        cur.execute("INSERT INTO sessions(beholder_id, hospital, lokale, ts_start, file_path) "
+                    "VALUES (%s, %s, %s, now(), %s) RETURNING id",
+                    (BEHOLDER_ID, HOSPITAL, LOKALE, file_path))
         return cur.fetchone()[0]
 
 
