@@ -4,7 +4,6 @@ import os
 import ssl
 import threading
 import time
-from datetime import datetime
 
 import cv2
 import numpy as np
@@ -37,12 +36,10 @@ LOCKOUT_S = 5.0           # pause efter udløsning
 RUB_REQUIRED_S = 10.0     # samlet tid med gnidning for godkendelse
 SESSION_TIMEOUT_S = 30.0  # max varighed af en session
 SKIN_MIN_FRAC = 0.04      # min. andel af billedet der skal være hud (hænder i billedet)
-MOVE_MIN = 0.06           # min. andel af hudpixels, der ændrer sig mellem frames (bevægelse)
+MOVE_MIN = 0.05           # kalibreret: stille <= 0,6 %, gnidning 7,7-60 %; min. andel af hudpixels, der ændrer sig mellem frames (bevægelse)
 SKIN_LO = (0, 133, 77)    # YCrCb nedre grænse for hud
 SKIN_HI = (255, 173, 127) # YCrCb øvre grænse for hud
-CLIP_DIR = "clips"
 
-os.makedirs(CLIP_DIR, exist_ok=True)
 db.init()
 
 try:  # pigpio giver stabil servo-PWM; findes ikke på nyere Pi OS -> brug gpiozeros standard (lgpio)
@@ -100,17 +97,15 @@ def is_rubbing(frame, prev_gray):
 
 
 def session():
-    """Én hel spritning: giv sprit, optag video og vurder gnidning."""
+    """Én hel spritning: giv sprit og vurder gnidning live. Der gemmes ingen video eller billeder (GDPR)."""
     if not busy.acquire(blocking=False):
         return
     try:
         dispense()
-        path = os.path.join(CLIP_DIR, datetime.now().strftime("%Y%m%d_%H%M%S") + ".mp4")
-        sid = db.start_session(path)
+        sid = db.start_session(None)
         client.publish("sprit/status", json.dumps({"dispensed": True}), qos=1)
 
         cap = open_camera()
-        writer = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*"mp4v"), 15, (640, 480))
         rub_s, prev, approved = 0.0, None, False
         t_start = last = time.time()
 
@@ -123,13 +118,11 @@ def session():
             rubbing, prev = is_rubbing(frame, prev)
             if rubbing:
                 rub_s += dt
-            writer.write(cv2.resize(frame, (640, 480)))
             if rub_s >= RUB_REQUIRED_S:
                 approved = True
                 break
 
         cap.release()
-        writer.release()
         db.end_session(sid, round(rub_s, 1), approved)
         client.publish("sprit/feedback",
                        json.dumps({"approved": approved, "rub_s": round(rub_s, 1)}), qos=1)

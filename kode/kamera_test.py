@@ -10,7 +10,7 @@ import numpy as np
 SKIN_LO = (0, 133, 77)
 SKIN_HI = (255, 173, 127)
 SKIN_MIN_FRAC = 0.04
-MOVE_MIN = 0.06
+MOVE_MIN = 0.05
 KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
 
 secs = float(sys.argv[1]) if len(sys.argv) > 1 else 20
