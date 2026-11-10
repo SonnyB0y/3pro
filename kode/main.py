@@ -19,9 +19,9 @@ PORT = int(os.getenv("MQTT_PORT", "1883"))
 USE_TLS = os.getenv("MQTT_TLS", "0") == "1"   # sæt MQTT_TLS=1 og MQTT_PORT=8883 senere
 CA_CERT = os.getenv("MQTT_CA", "/etc/mosquitto/certs/ca.crt")
 MQTT_USER = os.getenv("MQTT_USER", "pi")
-MQTT_PASS = os.getenv("MQTT_PASS", "")
+MQTT_PASS = os.getenv("MQTT_PASS", "rdhyX418goPB3y8N4OhGDpo")
 
-SERVO_PIN = 18            # hardware-PWM
+SERVO_PIN = 17            # hardware-PWM
 SERVO_REST = 0            # grader
 SERVO_PRESS = 60          # grader - juster til din pumpe
 PRESS_SECONDS = 0.4
@@ -33,7 +33,7 @@ HAND_CM = 15.0            # hånd tættere end dette udløser
 HAND_HITS = 3             # på hinanden følgende målinger (ca. 0,3 s)
 LOCKOUT_S = 5.0           # pause efter udløsning
 
-RUB_REQUIRED_S = 10.0     # samlet tid med gnidning for godkendelse
+RUB_REQUIRED_S = 5.0      # samlet tid med gnidning for godkendelse
 SESSION_TIMEOUT_S = 30.0  # max varighed af en session
 SKIN_MIN_FRAC = 0.04      # min. andel af billedet der skal være hud (hænder i billedet)
 MOVE_MIN = 0.05           # kalibreret: stille <= 0,6 %, gnidning 7,7-60 %; min. andel af hudpixels, der ændrer sig mellem frames (bevægelse)
@@ -51,7 +51,10 @@ except Exception:
     print("GPIO: standard (lgpio)")
 servo = AngularServo(SERVO_PIN, min_angle=0, max_angle=180,
                      min_pulse_width=0.0005, max_pulse_width=0.0024,
-                     initial_angle=SERVO_REST, pin_factory=factory)
+                     initial_angle=None, pin_factory=factory)  # None = ingen PWM, når den står stille
+servo.angle = SERVO_REST      # kør til hvile ved opstart ...
+time.sleep(0.5)
+servo.detach()                # ... og slå signalet fra (mindre støj, ingen sitren)
 hand_sensor = DistanceSensor(echo=HAND_ECHO_PIN, trigger=HAND_TRIG_PIN,
                              max_distance=1.0, queue_len=3, pin_factory=factory)
 
@@ -63,7 +66,8 @@ def dispense():
     servo.angle = SERVO_PRESS
     time.sleep(PRESS_SECONDS)
     servo.angle = SERVO_REST
-    time.sleep(0.2)
+    time.sleep(0.5)
+    servo.detach()            # stop PWM, så servoen ikke støjer eller sitrer
 
 
 KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
@@ -102,7 +106,12 @@ def session():
         return
     try:
         dispense()
-        sid = db.start_session(None)
+        try:                                   # en databasefejl må ikke stoppe selve sessionen
+            event_id = db.log_dispense()       # ét tryk = én række i dispenser_telemetry
+            sid = db.start_session(event_id)
+        except Exception as e:
+            print("DB-fejl ved start af session:", e)
+            sid = None
         client.publish("sprit/status", json.dumps({"dispensed": True}), qos=1)
 
         cap = open_camera()
@@ -123,7 +132,11 @@ def session():
                 break
 
         cap.release()
-        db.end_session(sid, round(rub_s, 1), approved)
+        if sid is not None:
+            try:
+                db.end_session(sid, round(rub_s, 1), approved)
+            except Exception as e:
+                print("DB-fejl ved afslutning af session:", e)
         client.publish("sprit/feedback",
                        json.dumps({"approved": approved, "rub_s": round(rub_s, 1)}), qos=1)
         print(f"Session {sid}: gnidning {rub_s:.1f}s, godkendt={approved}")
