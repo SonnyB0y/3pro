@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Side-1" id="Xi4AYILXcmIF4h8wxjz5">
+    <mxGraphModel dx="1046" dy="746" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-16" edge="1" parent="1" source="nLdRVaRp4LZCRB0FgdlX-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.5;exitDx=0;exitDy=0;flowAnimation=1;startArrow=classic;startFill=1;" target="nLdRVaRp4LZCRB0FgdlX-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-17" edge="1" parent="1" source="nLdRVaRp4LZCRB0FgdlX-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="nLdRVaRp4LZCRB0FgdlX-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-20" edge="1" parent="1" source="nLdRVaRp4LZCRB0FgdlX-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;" target="nLdRVaRp4LZCRB0FgdlX-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-1" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;div&gt;Raspberry Pi&lt;/div&gt;&lt;div&gt;5V&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="320" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-22" edge="1" parent="1" source="nLdRVaRp4LZCRB0FgdlX-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="nLdRVaRp4LZCRB0FgdlX-21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-2" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;div&gt;Esp32&lt;/div&gt;&lt;div&gt;5V&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="160" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-15" edge="1" parent="1" source="nLdRVaRp4LZCRB0FgdlX-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;" target="nLdRVaRp4LZCRB0FgdlX-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-3" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="Ultralydsmodul&lt;br&gt;&lt;div&gt;HC-SR04&lt;/div&gt;&lt;div&gt;5V&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="40" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-18" edge="1" parent="1" source="nLdRVaRp4LZCRB0FgdlX-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;startArrow=classic;startFill=1;" target="nLdRVaRp4LZCRB0FgdlX-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-4" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;div&gt;Servomotor&lt;/div&gt;&lt;div&gt;MG90S&lt;/div&gt;&lt;div&gt;5V&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="440" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-14" edge="1" parent="1" source="nLdRVaRp4LZCRB0FgdlX-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;startArrow=classic;startFill=1;endArrow=none;endFill=0;" target="nLdRVaRp4LZCRB0FgdlX-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-5" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;div&gt;ERM&lt;/div&gt;3V" vertex="1">
+          <mxGeometry height="80" width="80" x="40" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-6" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="Ultralydsmodul&lt;br&gt;&lt;div&gt;HC-SR04&lt;/div&gt;&lt;div&gt;5V&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="440" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-19" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="Backup Server" vertex="1">
+          <mxGeometry height="80" width="80" x="640" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-21" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="Grøn diode" vertex="1">
+          <mxGeometry height="80" width="80" x="40" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-24" edge="1" parent="1" source="nLdRVaRp4LZCRB0FgdlX-23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;" target="nLdRVaRp4LZCRB0FgdlX-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="nLdRVaRp4LZCRB0FgdlX-23" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="Raspi kamera" vertex="1">
+          <mxGeometry height="80" width="80" x="440" y="120" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

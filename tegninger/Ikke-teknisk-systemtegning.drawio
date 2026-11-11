@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Side-1" id="t3Zp3FUcUraA_yGLQpgw">
+    <mxGraphModel dx="1192" dy="818" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-1" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="Kamera" vertex="1">
+          <mxGeometry height="80" width="80" x="70" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-2" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="150" y="160" as="sourcePoint" />
+            <mxPoint x="200" y="160" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-3" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="Væskemåler" vertex="1">
+          <mxGeometry height="80" width="80" x="70" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-4" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="150" y="280" as="sourcePoint" />
+            <mxPoint x="200" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-5" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Registrerer hænder og gnidning" vertex="1">
+          <mxGeometry height="50" width="120" x="50" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-6" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Måler hvor meget sprit der er tilbage i flasken" vertex="1">
+          <mxGeometry height="50" width="120" x="50" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-7" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;div&gt;Dispenser-&lt;/div&gt;&lt;div&gt;motor&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="200" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-8" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;div&gt;Vibration -&lt;/div&gt;&lt;div&gt;feedback&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="200" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Trykker sprit ud" vertex="1">
+          <mxGeometry height="50" width="120" x="180" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-10" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Giver mærkbar bekræftelse" vertex="1">
+          <mxGeometry height="50" width="120" x="180" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Server" vertex="1">
+          <mxGeometry height="60" width="120" x="370" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Behandler og gemmer anonyme data sikkert" vertex="1">
+          <mxGeometry height="50" width="120" x="370" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-15" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="&lt;div&gt;Dashboard&lt;/div&gt;&lt;div&gt;(overvågning)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="80" x="580" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-16" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="Backup" vertex="1">
+          <mxGeometry height="80" width="80" x="580" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-19" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="Lc78XbmJhjRR0HRqYU64-13" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.6656" as="geometry">
+            <mxPoint x="280" y="279.5" as="sourcePoint" />
+            <mxPoint x="330" y="279.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-20" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="Lc78XbmJhjRR0HRqYU64-13" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="280" y="159.5" as="sourcePoint" />
+            <mxPoint x="330" y="159.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-21" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="Lc78XbmJhjRR0HRqYU64-15" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.6656" as="geometry">
+            <mxPoint x="490" y="219.5" as="sourcePoint" />
+            <mxPoint x="540" y="219.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-22" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="Lc78XbmJhjRR0HRqYU64-16" value="">
+          <mxGeometry height="50" relative="1" width="50" x="-0.6678" as="geometry">
+            <mxPoint x="490" y="219.5" as="sourcePoint" />
+            <mxPoint x="540" y="219.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-23" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Viser data og advarsel om genopfyldning" vertex="1">
+          <mxGeometry height="50" width="120" x="560" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="Lc78XbmJhjRR0HRqYU64-24" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Sikker backup af al data" vertex="1">
+          <mxGeometry height="50" width="120" x="560" y="340" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

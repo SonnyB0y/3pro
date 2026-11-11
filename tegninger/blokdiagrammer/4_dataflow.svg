@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0b0b0b"/></marker></defs>
+<rect width="1120" height="520" fill="#ffffff"/>
+<text x="24" y="36" font-size="22" font-weight="bold" fill="#0b0b0b">4. Dataflow</text>
+<text x="24" y="58" font-size="13" fill="#52514e">Hvordan data og beskeder bevæger sig gennem systemet</text>
+<rect x="5.699999999999989" y="89.5" width="148.60000000000002" height="21" fill="#ffffff" opacity="0.95"/>
+<text x="80" y="105.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">Niveau (hver time)</text>
+<rect x="30" y="120" width="170" height="70" rx="8" fill="#fdeee6" stroke="#eb6834" stroke-width="2"/>
+<text x="115.0" y="152.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">ESP32</text>
+<text x="115.0" y="168.0" font-size="11.5" text-anchor="middle" fill="#52514e">måler niveau (%)</text>
+<rect x="240" y="120" width="170" height="70" rx="8" fill="#f3f2ee" stroke="#52514e" stroke-width="2"/>
+<text x="325.0" y="152.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">MQTT</text>
+<text x="325.0" y="168.0" font-size="11.5" text-anchor="middle" fill="#52514e">sprit/level</text>
+<path d="M200 155 L240 155" fill="none" stroke="#0b0b0b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="450" y="120" width="170" height="70" rx="8" fill="#e9f1fc" stroke="#2a78d6" stroke-width="2"/>
+<text x="535.0" y="152.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">main.py</text>
+<text x="535.0" y="168.0" font-size="11.5" text-anchor="middle" fill="#52514e">gemmer måling</text>
+<path d="M410 155 L450 155" fill="none" stroke="#0b0b0b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="660" y="120" width="170" height="70" rx="8" fill="#e8f7f0" stroke="#1baf7a" stroke-width="2"/>
+<text x="745.0" y="152.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">PostgreSQL</text>
+<text x="745.0" y="168.0" font-size="11.5" text-anchor="middle" fill="#52514e">sprit_tilstand</text>
+<path d="M620 155 L660 155" fill="none" stroke="#0b0b0b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="870" y="120" width="170" height="70" rx="8" fill="#e9f1fc" stroke="#2a78d6" stroke-width="2"/>
+<text x="955.0" y="152.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">Flask</text>
+<text x="955.0" y="168.0" font-size="11.5" text-anchor="middle" fill="#52514e">diagram + API</text>
+<path d="M830 155 L870 155" fill="none" stroke="#0b0b0b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="21.799999999999983" y="249.5" width="256.40000000000003" height="21" fill="#ffffff" opacity="0.95"/>
+<text x="150" y="265.5" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">Hånd og gnidning (ved hver brug)</text>
+<rect x="30" y="280" width="150" height="70" rx="8" fill="#fdf0f5" stroke="#e87ba4" stroke-width="2"/>
+<text x="105.0" y="304.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">Hånd-sensor</text>
+<text x="105.0" y="320.0" font-size="11.5" text-anchor="middle" fill="#52514e">&lt; 15 cm</text>
+<text x="105.0" y="336.0" font-size="11.5" text-anchor="middle" fill="#52514e">(Pi)</text>
+<rect x="210" y="280" width="150" height="70" rx="8" fill="#fff6dc" stroke="#eda100" stroke-width="2"/>
+<text x="285.0" y="312.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">Servo</text>
+<text x="285.0" y="328.0" font-size="11.5" text-anchor="middle" fill="#52514e">giver sprit</text>
+<path d="M180 315 L210 315" fill="none" stroke="#0b0b0b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="390" y="280" width="170" height="70" rx="8" fill="#fdf0f5" stroke="#e87ba4" stroke-width="2"/>
+<text x="475.0" y="312.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">Pi Camera + OpenCV</text>
+<text x="475.0" y="328.0" font-size="11.5" text-anchor="middle" fill="#52514e">gnidning ≥ 10 s?</text>
+<path d="M360 315 L390 315" fill="none" stroke="#0b0b0b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="590" y="280" width="150" height="70" rx="8" fill="#e8f7f0" stroke="#1baf7a" stroke-width="2"/>
+<text x="665.0" y="312.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">PostgreSQL</text>
+<text x="665.0" y="328.0" font-size="11.5" text-anchor="middle" fill="#52514e">sessions (video-db)</text>
+<path d="M560 315 L590 315" fill="none" stroke="#0b0b0b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="770" y="280" width="140" height="70" rx="8" fill="#f3f2ee" stroke="#52514e" stroke-width="2"/>
+<text x="840.0" y="312.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">MQTT</text>
+<text x="840.0" y="328.0" font-size="11.5" text-anchor="middle" fill="#52514e">sprit/feedback</text>
+<path d="M740 315 L770 315" fill="none" stroke="#0b0b0b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="940" y="280" width="140" height="70" rx="8" fill="#fff6dc" stroke="#eda100" stroke-width="2"/>
+<text x="1010.0" y="312.0" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0b0b">ESP32</text>
+<text x="1010.0" y="328.0" font-size="11.5" text-anchor="middle" fill="#52514e">vibration + LED</text>
+<path d="M910 315 L940 315" fill="none" stroke="#0b0b0b" stroke-width="2" marker-end="url(#a)"/>
+<rect x="330.6" y="393.0" width="458.8" height="34" fill="#ffffff" opacity="0.95"/>
+<text x="560" y="407.0" font-size="12" text-anchor="middle" fill="#0b0b0b">Al MQTT-trafik er krypteret (TLS), kræver login og begrænses af ACL.</text>
+<text x="560" y="422.0" font-size="12" text-anchor="middle" fill="#0b0b0b">Kameraet gemmer hverken video eller billeder.</text>
+<rect x="24" y="480" width="16" height="16" rx="3" fill="#fdf0f5" stroke="#e87ba4" stroke-width="2"/>
+<text x="46" y="493" font-size="12" fill="#52514e">Sensor</text>
+<rect x="116.0" y="480" width="16" height="16" rx="3" fill="#fff6dc" stroke="#eda100" stroke-width="2"/>
+<text x="138.0" y="493" font-size="12" fill="#52514e">Aktuator / indikator</text>
+<rect x="306.0" y="480" width="16" height="16" rx="3" fill="#fdeee6" stroke="#eb6834" stroke-width="2"/>
+<text x="328.0" y="493" font-size="12" fill="#52514e">ESP32</text>
+<rect x="391.0" y="480" width="16" height="16" rx="3" fill="#e9f1fc" stroke="#2a78d6" stroke-width="2"/>
+<text x="413.0" y="493" font-size="12" fill="#52514e">Raspberry Pi / software</text>
+<rect x="602.0" y="480" width="16" height="16" rx="3" fill="#e8f7f0" stroke="#1baf7a" stroke-width="2"/>
+<text x="624.0" y="493" font-size="12" fill="#52514e">Database / lager</text>
+<rect x="764.0" y="480" width="16" height="16" rx="3" fill="#f3f2ee" stroke="#52514e" stroke-width="2"/>
+<text x="786.0" y="493" font-size="12" fill="#52514e">Netværk / ekstern</text>
+</svg>
