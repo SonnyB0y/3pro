@@ -19,7 +19,7 @@ PORT = int(os.getenv("MQTT_PORT", "1883"))
 USE_TLS = os.getenv("MQTT_TLS", "0") == "1"   # sæt MQTT_TLS=1 og MQTT_PORT=8883 senere
 CA_CERT = os.getenv("MQTT_CA", "/etc/mosquitto/certs/ca.crt")
 MQTT_USER = os.getenv("MQTT_USER", "pi")
-MQTT_PASS = os.getenv("MQTT_PASS", "rdhyX418goPB3y8N4OhGDpo")
+MQTT_PASS = os.getenv("MQTT_PASS", "")
 
 SERVO_PIN = 17            # hardware-PWM
 SERVO_REST = 0            # grader
