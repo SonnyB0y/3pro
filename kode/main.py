@@ -23,7 +23,7 @@ MQTT_PASS = os.getenv("MQTT_PASS", "")
 
 SERVO_PIN = 17            # hardware-PWM
 SERVO_REST = 0            # grader
-SERVO_PRESS = 60          # grader - juster til din pumpe
+SERVO_PRESS = 180          # grader - juster til din pumpe
 PRESS_SECONDS = 0.4
 
 # Hånddetektion (HC-SR04 direkte på Pi'en)
