@@ -118,6 +118,7 @@ void connectWifi() {
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   while (WiFi.status() != WL_CONNECTED) { delay(500); Serial.print("."); }
   Serial.print(" OK, IP: "); Serial.println(WiFi.localIP());
+  Serial.print("Signalstyrke (RSSI): "); Serial.print(WiFi.RSSI()); Serial.println(" dBm");
 }
 
 // TLS tjekker, at certifikatet er gyldigt lige nu, så uret skal være rigtigt (NTP)
