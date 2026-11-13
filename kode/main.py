@@ -5,13 +5,12 @@ import ssl
 import threading
 import time
 
-import cv2
-import numpy as np
 import paho.mqtt.client as mqtt
 from gpiozero import AngularServo, DistanceSensor
 
 import db
 from kamera import open_camera
+from vision import is_rubbing
 
 # ---------- Konfiguration (kan overstyres med miljøvariabler) ----------
 BROKER = os.getenv("MQTT_HOST", "localhost")
@@ -21,7 +20,7 @@ CA_CERT = os.getenv("MQTT_CA", "/etc/mosquitto/certs/ca.crt")
 MQTT_USER = os.getenv("MQTT_USER", "pi")
 MQTT_PASS = os.getenv("MQTT_PASS", "")
 
-SERVO_PIN = 17            # hardware-PWM
+SERVO_PIN = 17            # GPIO17 (pin 11)
 SERVO_REST = 0            # grader
 SERVO_PRESS = 180          # grader - juster til din pumpe
 PRESS_SECONDS = 0.4
@@ -34,11 +33,7 @@ HAND_HITS = 3             # på hinanden følgende målinger (ca. 0,3 s)
 LOCKOUT_S = 5.0           # pause efter udløsning
 
 RUB_REQUIRED_S = 5.0      # samlet tid med gnidning for godkendelse
-SESSION_TIMEOUT_S = 30.0  # max varighed af en session
-SKIN_MIN_FRAC = 0.04      # min. andel af billedet der skal være hud (hænder i billedet)
-MOVE_MIN = 0.05           # kalibreret: stille <= 0,6 %, gnidning 7,7-60 %; min. andel af hudpixels, der ændrer sig mellem frames (bevægelse)
-SKIN_LO = (0, 133, 77)    # YCrCb nedre grænse for hud
-SKIN_HI = (255, 173, 127) # YCrCb øvre grænse for hud
+SESSION_TIMEOUT_S = 15.0  # max varighed af en session
 
 db.init()
 
@@ -68,36 +63,6 @@ def dispense():
     servo.angle = SERVO_REST
     time.sleep(0.5)
     servo.detach()            # stop PWM, så servoen ikke støjer eller sitrer
-
-
-KERNEL = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
-
-
-def is_rubbing(frame, prev_gray):
-    """Ren OpenCV: hudfarve-segmentering + bevægelse inde i hudområdet.
-    Gnidning = hænder (stort hudområde) i billedet, og hudområdet bevæger sig."""
-    small = cv2.resize(frame, (320, 240))
-    ycrcb = cv2.cvtColor(cv2.GaussianBlur(small, (5, 5), 0), cv2.COLOR_BGR2YCrCb)
-    mask = cv2.inRange(ycrcb, SKIN_LO, SKIN_HI)
-    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, KERNEL)
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, KERNEL)
-
-    # behold kun store sammenhængende områder (fjerner støj)
-    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    clean = np.zeros_like(mask)
-    for c in contours:
-        if cv2.contourArea(c) > 800:
-            cv2.drawContours(clean, [c], -1, 255, -1)
-
-    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
-    skin_px = cv2.countNonZero(clean)
-    present = skin_px / clean.size > SKIN_MIN_FRAC
-    moving = False
-    if present and prev_gray is not None:
-        diff = cv2.absdiff(gray, prev_gray)
-        _, diff = cv2.threshold(diff, 15, 255, cv2.THRESH_BINARY)
-        moving = cv2.countNonZero(cv2.bitwise_and(diff, clean)) / skin_px > MOVE_MIN
-    return bool(present and moving), gray
 
 
 def session():
