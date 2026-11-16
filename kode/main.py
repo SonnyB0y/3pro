@@ -28,7 +28,7 @@ PRESS_SECONDS = 0.4
 # Hånddetektion (HC-SR04 direkte på Pi'en)
 HAND_TRIG_PIN = 23        # GPIO23 (pin 16)
 HAND_ECHO_PIN = 24        # GPIO24 (pin 18) - via spændingsdeler 1k/2k!
-HAND_CM = 15.0            # hånd tættere end dette udløser
+HAND_CM = 20.0            # hånd tættere end dette udløser
 HAND_HITS = 3             # på hinanden følgende målinger (ca. 0,3 s)
 LOCKOUT_S = 5.0           # pause efter udløsning
 
