@@ -2,3 +2,14 @@
 secrets.h
 backup.conf
 koder.txt
+# Genereret af Arduino og editoren
+esp32/.build/
+esp32/.clangd
+esp32/compile_commands.json
+
+# Python-cache
+__pycache__/
+*.pyc
+
+# draw.io sikkerhedskopier
+*.bkp
