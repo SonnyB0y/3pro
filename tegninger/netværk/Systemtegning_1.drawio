@@ -1,0 +1,107 @@
+<mxfile host="Electron">
+  <diagram name="Netværk" id="sprit-net">
+    <mxGraphModel dx="1666" dy="1238" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c11" parent="1" style="rounded=1;arcSize=5;html=1;whiteSpace=wrap;align=left;spacingLeft=12;verticalAlign=top;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;" value="&lt;b&gt;Server-VLAN (VLAN 20) – 10.0.20.0/29&lt;/b&gt;&lt;br&gt;&lt;b&gt;Lokal Linux-server: Raspberry Pi 4 (10.0.20.2)&lt;/b&gt;&lt;br&gt;- PostgreSQL (spritbeholdning, video), kun localhost&lt;br&gt;- Mosquitto MQTT med TLS (8883)&lt;br&gt;- Flask REST og dashboard (8000)&lt;br&gt;- UFW, fail2ban og SSH kun med nøgler&lt;br&gt;- Backup-script (cron, gpg, rsync)&lt;hr&gt;&lt;b&gt;Kablet på Pi&#39;en:&lt;/b&gt;&lt;br&gt;+ Ultralydssensor HC-SR04 (hånd, GPIO23/24)&lt;br&gt;+ Kamera (OpenCV, gnidning)&lt;br&gt;+ Servomotor MG90S (aktuator 1, GPIO17)" vertex="1">
+          <mxGeometry height="290" width="400" x="40" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="rounded=1;arcSize=5;html=1;whiteSpace=wrap;align=left;spacingLeft=12;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;" value="&lt;b&gt;Administrator-PC (VLAN 20, 10.0.20.3)&lt;/b&gt;&lt;br&gt;SSH, pgAdmin (SSH-tunnel) og Wireshark" vertex="1">
+          <mxGeometry height="70" width="400" x="40" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="rounded=1;arcSize=5;html=1;whiteSpace=wrap;align=left;spacingLeft=12;verticalAlign=top;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=2;" value="&lt;b&gt;Backup-VLAN (VLAN 30) – 10.0.30.0/28&lt;/b&gt;&lt;br&gt;&lt;b&gt;Backup-server (Linux, 10.0.30.2)&lt;/b&gt;&lt;br&gt;Modtager krypteret backup (rsync over SSH)&lt;br&gt;SSH kun fra Pi og admin-PC" vertex="1">
+          <mxGeometry height="110" width="400" x="40" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="rounded=1;arcSize=5;html=1;whiteSpace=wrap;align=left;spacingLeft=12;verticalAlign=top;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;" value="&lt;b&gt;IoT-VLAN (VLAN 10) – 10.0.10.0/28&lt;/b&gt;&lt;br&gt;&lt;b&gt;ESP32 (Wi-Fi, 10.0.10.4 via DHCP-reservation)&lt;/b&gt;&lt;br&gt;+ Ultralydssensor (væskestand, hver time)&lt;br&gt;+ Vibrationsmotor 5 V coin (aktuator 2)&lt;br&gt;+ Grøn LED (indikator)" vertex="1">
+          <mxGeometry height="130" width="400" x="40" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;" value="&lt;b&gt;Cisco Catalyst 3750&lt;/b&gt;&lt;br&gt;Layer 3-switch&lt;br&gt;VLAN 10/20/30 (SVI)&lt;br&gt;DHCP, ACL IOT-IN, OSPF" vertex="1">
+          <mxGeometry height="130" width="190" x="605" y="345" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="1" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;" value="&lt;b&gt;Accesspoint TL-MR6400&lt;/b&gt;&lt;br&gt;2,4 GHz, VLAN 10 (10.0.10.3)" vertex="1">
+          <mxGeometry height="80" width="190" x="605" y="665" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="1" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" value="&lt;b&gt;Cisco 1941&lt;/b&gt;&lt;br&gt;Router&lt;br&gt;OSPF (MD5), NAT/PAT" vertex="1">
+          <mxGeometry height="100" width="150" x="955" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="1" style="rounded=1;arcSize=8;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;" value="&lt;b&gt;5G-router&lt;/b&gt;&lt;br&gt;192.168.1.1" vertex="1">
+          <mxGeometry height="80" width="140" x="1260" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="ellipse;shape=cloud;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;" value="&lt;b&gt;Internet&lt;/b&gt;" vertex="1">
+          <mxGeometry height="100" width="150" x="1505" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;spacingLeft=8;verticalAlign=top;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" value="&lt;b&gt;Sikkerhed:&lt;/b&gt;&lt;br&gt;1) VLAN-segmentering (10/20/30)&lt;br&gt;2) ACL IOT-IN på 3750 (Vlan10)&lt;br&gt;3) NAT/PAT på 1941&lt;br&gt;4) OSPF med MD5-autentificering&lt;br&gt;5) MQTT med TLS og login&lt;br&gt;6) UFW, fail2ban og SSH kun med nøgler&lt;br&gt;7) PostgreSQL kun på localhost&lt;br&gt;8) Krypteret backup (gpg) til VLAN 30" vertex="1">
+          <mxGeometry height="200" width="270" x="878" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;spacingLeft=8;verticalAlign=top;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;" value="Dataflow: ESP32 sender væskeniveau (MQTT med TLS) via accesspointet til Pi&#39;en.&lt;br&gt;Pi&#39;en registrerer en hånd (ultralyd), aktiverer servoen, vurderer gnidning med kameraet&lt;br&gt;(billeder gemmes ikke) og sender feedback, så ESP32 vibrerer. Data logges i PostgreSQL&lt;br&gt;og backes op hver nat kl. 00:01 til backup-serveren i VLAN 30." vertex="1">
+          <mxGeometry height="120" width="570" x="1180" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" edge="1" parent="1" source="c11" style="html=1;rounded=0;strokeWidth=2;strokeColor=#333333;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.2;edgeStyle=none;" target="c15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="200" />
+              <mxPoint x="520" y="371" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c23" edge="1" parent="1" source="c12" style="html=1;rounded=0;strokeWidth=2;strokeColor=#333333;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;edgeStyle=none;" target="c15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" edge="1" parent="1" source="c13" style="html=1;rounded=0;strokeWidth=2;strokeColor=#333333;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.8;edgeStyle=none;" target="c15">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="520" y="540" />
+              <mxPoint x="520" y="449" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c25" edge="1" parent="1" source="c15" style="html=1;rounded=0;strokeWidth=2;strokeColor=#333333;endArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;edgeStyle=none;" target="c16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" edge="1" parent="1" source="c14" style="html=1;rounded=0;strokeWidth=2;strokeColor=#333333;endArrow=none;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;edgeStyle=none;" target="c16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" edge="1" parent="1" source="c15" style="html=1;rounded=0;strokeWidth=2;strokeColor=#333333;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;edgeStyle=none;" target="c17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" edge="1" parent="1" source="c17" style="html=1;rounded=0;strokeWidth=2;strokeColor=#333333;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;edgeStyle=none;" target="c18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" edge="1" parent="1" source="c18" style="html=1;rounded=0;strokeWidth=2;strokeColor=#333333;endArrow=none;exitX=1;exitY=0.5;entryX=0;entryY=0.5;edgeStyle=none;" target="c19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" parent="1" style="text;html=1;align=left;fontStyle=2;fontSize=13;fontColor=#444444;" value="Gi1/0/3 · VLAN 20" vertex="1">
+          <mxGeometry height="20" width="170" x="526" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" parent="1" style="text;html=1;align=left;fontStyle=2;fontSize=13;fontColor=#444444;" value="Gi1/0/5 · VLAN 20" vertex="1">
+          <mxGeometry height="20" width="170" x="448" y="386" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" parent="1" style="text;html=1;align=left;fontStyle=2;fontSize=13;fontColor=#444444;" value="Gi1/0/4 · VLAN 30" vertex="1">
+          <mxGeometry height="20" width="170" x="526" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" parent="1" style="text;html=1;align=left;fontStyle=2;fontSize=13;fontColor=#444444;" value="Gi1/0/2 · VLAN 10" vertex="1">
+          <mxGeometry height="20" width="170" x="708" y="559" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" parent="1" style="text;html=1;align=left;fontStyle=2;fontSize=13;fontColor=#2e6b34;" value="Wi-Fi (WPA2)" vertex="1">
+          <mxGeometry height="20" width="170" x="470" y="676" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" parent="1" style="text;html=1;align=left;fontStyle=2;fontSize=13;fontColor=#444444;" value="Trunk 802.1Q" vertex="1">
+          <mxGeometry height="20" width="170" x="806" y="376" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" parent="1" style="text;html=1;align=left;fontStyle=2;fontSize=13;fontColor=#444444;" value="linknet 10.0.2.0/30" vertex="1">
+          <mxGeometry height="20" width="170" x="806" y="416" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" parent="1" style="text;html=1;align=left;fontStyle=2;fontSize=13;fontColor=#444444;" value="Gi0/1 · NAT/PAT" vertex="1">
+          <mxGeometry height="20" width="170" x="1112" y="376" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" parent="1" style="text;html=1;align=left;fontStyle=2;fontSize=13;fontColor=#444444;" value="Standardrute ud" vertex="1">
+          <mxGeometry height="20" width="170" x="1112" y="416" as="geometry" />
+        </mxCell>
+        <mxCell id="c39" parent="1" style="text;html=1;fontSize=20;" value="&lt;b&gt;Netværk&lt;/b&gt;&lt;div&gt;&lt;b&gt;&lt;br&gt;&lt;/b&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="30" width="86" x="807" y="10" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
