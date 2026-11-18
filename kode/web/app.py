@@ -59,4 +59,6 @@ def api_historik(beholder_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
+    cert, key = os.getenv("WEB_CERT"), os.getenv("WEB_KEY")
+    ssl_context = (cert, key) if cert and key else None
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "8000")), ssl_context=ssl_context)
