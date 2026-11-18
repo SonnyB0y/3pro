@@ -17,7 +17,7 @@
 #endif
 
 // ---------- Netværk ----------
-const char* MQTT_HOST = "10.178.40.5";   // Pi'ens IP
+const char* MQTT_HOST = "10.0.20.2";   // Pi'ens IP
 #if USE_TLS
   const int MQTT_PORT = 8883;
 #else
