@@ -9,7 +9,7 @@
       padding: 2em;
       font-family: Arial, sans-serif;
     }
-    #chart {
+    #chart, #stat {
       width: 100%;
       height: 500px;
     }
@@ -19,9 +19,20 @@
   <h1>Sprit beholdning</h1>
   <div id="chart"></div>
 
+  <h2>Gnidninger pr. dag</h2>
+  {% if statJSON %}
+  <div id="stat"></div>
+  {% else %}
+  <p>Ingen gennemførte gnidninger endnu.</p>
+  {% endif %}
+
   <script>
     var fig = {{ graphJSON | safe }};
     Plotly.newPlot('chart', fig.data, fig.layout);
+    {% if statJSON %}
+    var stat = {{ statJSON | safe }};
+    Plotly.newPlot('stat', stat.data, stat.layout);
+    {% endif %}
   </script>
 </body>
 </html>

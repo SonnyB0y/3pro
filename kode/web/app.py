@@ -1,4 +1,4 @@
-"""Flask: website med søjlediagram af spritniveau + JSON-API med API-nøgle.
+"""Flask: website med søjlediagrammer (spritniveau og gnidninger pr. dag) + JSON-API med API-nøgle.
 Kør: API_KEY=hemmelig python3 app.py   (se README for miljøvariabler til databasen)"""
 import hmac
 import json
@@ -33,11 +33,30 @@ def build_figure(rows):
     return fig
 
 
+def build_stat_figure(rows):
+    """Én søjle pr. dag: blå = godkendte gnidninger, orange = ikke godkendte. Hover viser andelen i procent."""
+    dage = [r["dag"] for r in rows]
+    godkendte = [r["godkendte"] for r in rows]
+    ikke = [r["antal"] - r["godkendte"] for r in rows]
+    andele = [r["andel"] for r in rows]
+    fig = go.Figure()
+    fig.add_bar(x=dage, y=godkendte, name="Godkendt", marker_color="#4c8dff", customdata=andele,
+                hovertemplate="%{x}<br>Godkendt: %{y} (%{customdata} %)<extra></extra>")
+    fig.add_bar(x=dage, y=ikke, name="Ikke godkendt", marker_color="#f5a524",
+                hovertemplate="%{x}<br>Ikke godkendt: %{y}<extra></extra>")
+    fig.update_layout(template="plotly_dark", paper_bgcolor=BG, plot_bgcolor=BG, barmode="stack",
+                      yaxis=dict(title="Antal gnidninger", dtick=1), xaxis=dict(title=None, type="category"),
+                      legend=dict(orientation="h", y=1.12), margin=dict(t=40))
+    return fig
+
+
 @app.route("/")
 def index():
     rows = db.latest_levels()
     graph_json = json.dumps(build_figure(rows), cls=PlotlyJSONEncoder)
-    return render_template("bar.html", graphJSON=graph_json, rows=rows)
+    stat_rows = db.godkendelse_pr_dag()
+    stat_json = json.dumps(build_stat_figure(stat_rows), cls=PlotlyJSONEncoder) if stat_rows else None
+    return render_template("bar.html", graphJSON=graph_json, statJSON=stat_json, rows=rows)
 
 
 def require_key():
@@ -58,7 +77,25 @@ def api_historik(beholder_id):
     return jsonify(db.level_history(beholder_id))
 
 
+@app.route("/api/statistik/<int:beholder_id>")
+def api_statistik(beholder_id):
+    """Gnidninger pr. dag fra den gemte procedure godkendelse_pr_dag."""
+    require_key()
+    return jsonify(db.godkendelse_pr_dag(beholder_id))
+
+
+@app.route("/api/travle-dage/<int:beholder_id>")
+def api_travle_dage(beholder_id):
+    """Dage med mindst ?min= gnidninger (GROUP BY + HAVING). Standard: 5."""
+    require_key()
+    min_antal = request.args.get("min", default=5, type=int)
+    if min_antal < 1:
+        abort(400)
+    return jsonify(db.travle_dage(min_antal, beholder_id))
+
+
 if __name__ == "__main__":
+    db.init()      # opretter tabeller og den gemte procedure, hvis de mangler (kan køres flere gange)
     cert, key = os.getenv("WEB_CERT"), os.getenv("WEB_KEY")
     ssl_context = (cert, key) if cert and key else None
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "8000")), ssl_context=ssl_context)
