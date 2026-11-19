@@ -39,8 +39,8 @@ const int PULSES = 3;                               // antal impulser (LED-blink
 const unsigned long PULSE_ON_MS = 450;              // tændt pr. impuls (længere = kraftigere vibration)
 const unsigned long PULSE_OFF_MS = 250;             // pause mellem impulser
 // Afstand sensor -> væske. Mål selv med tom og fuld flaske.
-const float LEVEL_EMPTY_CM = 30;   // målt med tom flaske
-const float LEVEL_FULL_CM = 5;    // målt med fuld flaske
+const float LEVEL_EMPTY_CM = 20.2;   // målt med tom flaske
+const float LEVEL_FULL_CM = 3.6;    // målt med fuld flaske
 
 #if USE_TLS
   WiFiClientSecure net;
