@@ -1,4 +1,4 @@
-"""PostgreSQL: spritniveau (historik i sprit_tilstand) og video (sessions).
+"""PostgreSQL: spritniveau (historik i sprit_tilstand), video (sessions) og statistik pr. dag.
 
 Forbindelse styres med miljøvariabler (eller linjer i filen .env ved siden af db.py):
   PG_HOST (localhost), PG_PORT (5432), PG_USER (postgres), PG_PASS,
@@ -123,6 +123,23 @@ def init():
                     FOREIGN KEY (dispense_event_id) REFERENCES dispenser_telemetry(id);
             END IF;
         END $$;
+
+        -- gemt procedure (funktion i PostgreSQL): gnidninger pr. dag for én beholder.
+        -- andel = procent af gnidningerne, der blev godkendt. Sessioner uden resultat (approved IS NULL) tæller ikke.
+        CREATE OR REPLACE FUNCTION godkendelse_pr_dag(p_beholder integer)
+        RETURNS TABLE(dag date, antal bigint, godkendte bigint, andel numeric)
+        LANGUAGE plpgsql STABLE AS $$
+        BEGIN
+            RETURN QUERY
+            SELECT s.ts_start::date,
+                   count(*),
+                   count(*) FILTER (WHERE s.approved),
+                   round(100.0 * count(*) FILTER (WHERE s.approved) / count(*), 1)
+            FROM sessions s
+            WHERE s.beholder_id = p_beholder AND s.approved IS NOT NULL
+            GROUP BY s.ts_start::date
+            ORDER BY s.ts_start::date;
+        END $$;
         """)
 
 
@@ -183,3 +200,43 @@ def level_history(beholder_id, limit=200):
                     "WHERE beholder_id = %s ORDER BY created_at DESC LIMIT %s",
                     (beholder_id, int(limit)))
         return [dict(tidspunkt=t.isoformat(timespec="seconds"), indhold=i) for t, i in cur.fetchall()]
+
+
+# ---------- Statistik (GROUP BY, HAVING og gemt procedure) ----------
+def sessions_per_dag(beholder_id=None):
+    """GROUP BY: antal gnidninger, antal godkendte og gennemsnitlig gnidetid pr. dag."""
+    beholder_id = BEHOLDER_ID if beholder_id is None else beholder_id
+    with closing(_conn(VID_DB)) as c, c, c.cursor() as cur:
+        cur.execute("SELECT ts_start::date AS dag, count(*) AS antal, "
+                    "       count(*) FILTER (WHERE approved) AS godkendte, "
+                    "       round(avg(rub_seconds)::numeric, 1) AS gns_sek "
+                    "FROM sessions "
+                    "WHERE beholder_id = %s AND approved IS NOT NULL "
+                    "GROUP BY ts_start::date "
+                    "ORDER BY dag", (beholder_id,))
+        return [dict(dag=r[0].isoformat(), antal=r[1], godkendte=r[2],
+                     gns_sek=None if r[3] is None else float(r[3]))
+                for r in cur.fetchall()]
+
+
+def travle_dage(min_antal, beholder_id=None):
+    """GROUP BY + HAVING: kun de dage, hvor der var mindst min_antal gnidninger."""
+    beholder_id = BEHOLDER_ID if beholder_id is None else beholder_id
+    with closing(_conn(VID_DB)) as c, c, c.cursor() as cur:
+        cur.execute("SELECT ts_start::date AS dag, count(*) AS antal, "
+                    "       count(*) FILTER (WHERE approved) AS godkendte "
+                    "FROM sessions "
+                    "WHERE beholder_id = %s AND approved IS NOT NULL "
+                    "GROUP BY ts_start::date "
+                    "HAVING count(*) >= %s "
+                    "ORDER BY dag", (beholder_id, int(min_antal)))
+        return [dict(dag=r[0].isoformat(), antal=r[1], godkendte=r[2]) for r in cur.fetchall()]
+
+
+def godkendelse_pr_dag(beholder_id=None):
+    """Kalder den gemte procedure godkendelse_pr_dag i PostgreSQL (se init)."""
+    beholder_id = BEHOLDER_ID if beholder_id is None else beholder_id
+    with closing(_conn(VID_DB)) as c, c, c.cursor() as cur:
+        cur.execute("SELECT dag, antal, godkendte, andel FROM godkendelse_pr_dag(%s)", (beholder_id,))
+        return [dict(dag=r[0].isoformat(), antal=r[1], godkendte=r[2], andel=float(r[3]))
+                for r in cur.fetchall()]
