@@ -1,0 +1,361 @@
+diff --git a/kode/config.py b/kode/config.py
+new file mode 100644
+index 0000000..9c7f8bf
+--- /dev/null
++++ b/kode/config.py
+@@ -0,0 +1,40 @@
++"""Indlæser indstillinger fra YAML-filen config.yaml ved siden af denne fil.
++
++Rækkefølge: standardværdierne herunder, overskrevet af config.yaml. Miljøvariabler
++(fx PUMP_SECONDS og LAV_GRAENSE) overskriver igen i den kode, der bruger dem.
++Hemmeligheder (kodeord, API-nøgle) ligger IKKE her, men i .env.
++"""
++import os
++
++import yaml
++
++DEFAULTS = {
++    "lav_graense": 20,
++    "hand_cm": 20.0,
++    "hand_min_cm": 2.0,
++    "hand_hits": 3,
++    "lockout_s": 5.0,
++    "pump_seconds": 0.5,
++    "pump_max_s": 3.0,
++    "rub_required_s": 5.0,
++    "session_timeout_s": 15.0,
++}
++
++
++def load(path=None):
++    """Returnerer en dict med indstillinger. Manglende fil eller manglende nøgler giver standardværdier."""
++    if path is None:
++        path = os.getenv("CONFIG_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.yaml"))
++    cfg = dict(DEFAULTS)
++    try:
++        with open(path, encoding="utf-8") as f:
++            data = yaml.safe_load(f) or {}
++    except FileNotFoundError:
++        return cfg
++    if not isinstance(data, dict):
++        raise ValueError(f"{path} skal indeholde nøgle: værdi-par")
++    cfg.update({k: v for k, v in data.items() if k in DEFAULTS})   # ukendte nøgler ignoreres
++    return cfg
++
++
++CFG = load()
+diff --git a/kode/config.yaml b/kode/config.yaml
+new file mode 100644
+index 0000000..cbc9540
+--- /dev/null
++++ b/kode/config.yaml
+@@ -0,0 +1,11 @@
++# Indstillinger, der kan justeres uden at ændre koden (ingen hemmeligheder her: de ligger i .env).
++# Miljøvariabler (fx PUMP_SECONDS, LAV_GRAENSE) vinder over denne fil.
++lav_graense: 20        # procent: under dette er beholderen ved at løbe tør
++hand_cm: 20.0          # hånd tættere end dette (cm) udløser en dosering
++hand_min_cm: 2.0       # HC-SR04 kan ikke måle under ca. 2 cm: sådan en måling ignoreres
++hand_hits: 3           # på hinanden følgende målinger (ca. 0,3 s)
++lockout_s: 5.0         # pause efter en dosering (sekunder)
++pump_seconds: 0.5      # hvor længe pumpen kører pr. dosis (sekunder)
++pump_max_s: 3.0        # sikkerhed: pumpen må aldrig køre længere
++rub_required_s: 5.0    # samlet tid med gnidning for godkendelse (sekunder)
++session_timeout_s: 15.0  # max varighed af en session (sekunder)
+diff --git a/kode/db.py b/kode/db.py
+index 75a9bd3..eaa28b6 100644
+--- a/kode/db.py
++++ b/kode/db.py
+@@ -13,6 +13,8 @@ from contextlib import closing
+ 
+ import psycopg2
+ 
++from config import CFG
++
+ 
+ def _load_env():
+     """Læser KEY=værdi fra filen .env ved siden af db.py (hvis den findes).
+@@ -46,7 +48,7 @@ VID_DB = os.getenv("PG_DB_VIDEO", "video")
+ BEHOLDER_ID = int(os.getenv("BEHOLDER_ID", "1"))
+ HOSPITAL = os.getenv("HOSPITAL", "Rigshospitalet")
+ LOKALE = os.getenv("LOKALE", "Stue 42, Biokemisk afd.")
+-LAV_GRAENSE = int(os.getenv("LAV_GRAENSE", "20"))
++LAV_GRAENSE = int(os.getenv("LAV_GRAENSE", CFG["lav_graense"]))
+ 
+ 
+ def _conn(dbname):
+diff --git a/kode/klient.py b/kode/klient.py
+new file mode 100644
+index 0000000..027f781
+--- /dev/null
++++ b/kode/klient.py
+@@ -0,0 +1,34 @@
++"""Lille API-klient med requests: henter data fra dashboardets API med et bearer token.
++
++Kør (API_KEY skal være sat, fx med:  set -a; . ./.env; set +a ):
++    python3 klient.py
++Miljøvariabler: API_URL (standard https://10.0.20.2:8000), API_KEY (tokenet),
++API_CA (sti til ca.crt, så HTTPS-certifikatet fra vores egen CA kan verificeres).
++"""
++import os
++
++import requests
++
++URL = os.getenv("API_URL", "https://10.0.20.2:8000")
++TOKEN = os.getenv("API_KEY", "")
++CA = os.getenv("API_CA", "/etc/mosquitto/certs/ca.crt")
++
++
++def hent(sti):
++    """GET på API'et med  Authorization: Bearer <token>. Giver en fejl ved 401 eller anden fejlkode."""
++    svar = requests.get(URL + sti, headers={"Authorization": f"Bearer {TOKEN}"}, verify=CA, timeout=5)
++    svar.raise_for_status()
++    return svar.json()
++
++
++def main():
++    print("Spritniveau:")
++    for r in hent("/api/status"):
++        print(f'  {r["hospital"]}, {r["lokale"]}: {r["indhold"]} %' + ("  (LAV)" if r["lav"] else ""))
++    print("Gnidninger pr. dag (beholder 1):")
++    for d in hent("/api/statistik/1"):
++        print(f'  {d["dag"]}: {d["godkendte"]} af {d["antal"]} godkendt ({d["andel"]} %)')
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/kode/main.py b/kode/main.py
+index edc76b5..f688535 100644
+--- a/kode/main.py
++++ b/kode/main.py
+@@ -9,6 +9,7 @@ import paho.mqtt.client as mqtt
+ from gpiozero import DistanceSensor, OutputDevice
+ 
+ import db
++from config import CFG
+ from kamera import open_camera
+ from vision import is_rubbing
+ 
+@@ -21,19 +22,19 @@ MQTT_USER = os.getenv("MQTT_USER", "pi")
+ MQTT_PASS = os.getenv("MQTT_PASS", "")
+ 
+ PUMP_PIN = 17             # GPIO17 (pin 11) -> R1 220 ohm -> base på TIP41C, der tænder pumpen
+-PUMP_SECONDS = float(os.getenv("PUMP_SECONDS", "0.5"))   # hvor længe pumpen kører pr. dosis
+-PUMP_MAX_S = 3.0          # sikkerhed: pumpen må aldrig køre længere (ingen tørkørsel)
++PUMP_SECONDS = float(os.getenv("PUMP_SECONDS", CFG["pump_seconds"]))   # hvor længe pumpen kører pr. dosis (config.yaml)
++PUMP_MAX_S = float(CFG["pump_max_s"])          # sikkerhed: pumpen må aldrig køre længere (ingen tørkørsel)
+ 
+ # Hånddetektion (HC-SR04 direkte på Pi'en)
+ HAND_TRIG_PIN = 23        # GPIO23 (pin 16)
+ HAND_ECHO_PIN = 24        # GPIO24 (pin 18) - via spændingsdeler 1k/2k!
+-HAND_CM = 20.0            # hånd tættere end dette udløser
+-HAND_MIN_CM = 2.0         # HC-SR04 kan ikke måle under ca. 2 cm: sådan en måling er en fejl og ignoreres
+-HAND_HITS = 3             # på hinanden følgende målinger (ca. 0,3 s)
+-LOCKOUT_S = 5.0           # pause efter udløsning
++HAND_CM = float(CFG["hand_cm"])            # hånd tættere end dette udløser
++HAND_MIN_CM = float(CFG["hand_min_cm"])         # HC-SR04 kan ikke måle under ca. 2 cm: sådan en måling er en fejl og ignoreres
++HAND_HITS = int(CFG["hand_hits"])             # på hinanden følgende målinger (ca. 0,3 s)
++LOCKOUT_S = float(CFG["lockout_s"])           # pause efter udløsning
+ 
+-RUB_REQUIRED_S = 5.0      # samlet tid med gnidning for godkendelse
+-SESSION_TIMEOUT_S = 15.0  # max varighed af en session
++RUB_REQUIRED_S = float(CFG["rub_required_s"])      # samlet tid med gnidning for godkendelse
++SESSION_TIMEOUT_S = float(CFG["session_timeout_s"])  # max varighed af en session
+ 
+ db.init()
+ 
+diff --git a/kode/tests/test_api.py b/kode/tests/test_api.py
+index 91ccf60..344b038 100644
+--- a/kode/tests/test_api.py
++++ b/kode/tests/test_api.py
+@@ -7,6 +7,8 @@ RAEKKER = [
+     {"hospital": "Riget", "lokale": "A1", "indhold": 80, "lav": False},
+     {"hospital": "Riget", "lokale": "B2", "indhold": 10, "lav": True},
+ ]
++BEARER = {"Authorization": "Bearer testnoegle"}
++
+ DAGE = [
+     {"dag": "2026-11-17", "antal": 3, "godkendte": 2, "andel": 66.7},
+     {"dag": "2026-11-18", "antal": 2, "godkendte": 1, "andel": 50.0},
+@@ -29,25 +31,25 @@ def test_status_uden_noegle_giver_401(client):
+ 
+ 
+ def test_status_med_forkert_noegle_giver_401(client):
+-    r = client.get("/api/status", headers={"X-API-Key": "forkert"})
++    r = client.get("/api/status", headers={"Authorization": "Bearer forkert"})
+     assert r.status_code == 401
+ 
+ 
+ def test_status_med_rigtig_noegle_giver_data(client):
+-    r = client.get("/api/status", headers={"X-API-Key": "testnoegle"})
++    r = client.get("/api/status", headers=BEARER)
+     assert r.status_code == 200
+     assert r.get_json()[0]["indhold"] == 80
+ 
+ 
+ def test_historik_kraever_noegle(client):
+     assert client.get("/api/historik/1").status_code == 401
+-    r = client.get("/api/historik/1", headers={"X-API-Key": "testnoegle"})
++    r = client.get("/api/historik/1", headers=BEARER)
+     assert r.get_json() == [{"id": 1}]
+ 
+ 
+ def test_uden_konfigureret_noegle_afvises_alt(monkeypatch, client):
+     monkeypatch.setattr(webapp, "API_KEY", "")
+-    r = client.get("/api/status", headers={"X-API-Key": ""})
++    r = client.get("/api/status", headers={"Authorization": "Bearer "})
+     assert r.status_code == 401
+ 
+ 
+@@ -59,20 +61,20 @@ def test_soejlediagram_er_roed_ved_lavt_niveau():
+ 
+ def test_statistik_kraever_noegle(client):
+     assert client.get("/api/statistik/1").status_code == 401
+-    r = client.get("/api/statistik/1", headers={"X-API-Key": "testnoegle"})
++    r = client.get("/api/statistik/1", headers=BEARER)
+     assert r.status_code == 200
+     assert r.get_json()[0]["andel"] == 66.7
+ 
+ 
+ def test_travle_dage_bruger_min_fra_url(client):
+-    r = client.get("/api/travle-dage/1?min=3", headers={"X-API-Key": "testnoegle"})
++    r = client.get("/api/travle-dage/1?min=3", headers=BEARER)
+     assert r.get_json() == [{"min": 3, "id": 1}]
+-    r = client.get("/api/travle-dage/1", headers={"X-API-Key": "testnoegle"})
++    r = client.get("/api/travle-dage/1", headers=BEARER)
+     assert r.get_json() == [{"min": 5, "id": 1}]      # standard
+ 
+ 
+ def test_travle_dage_afviser_ugyldig_min(client):
+-    r = client.get("/api/travle-dage/1?min=0", headers={"X-API-Key": "testnoegle"})
++    r = client.get("/api/travle-dage/1?min=0", headers=BEARER)
+     assert r.status_code == 400
+ 
+ 
+@@ -87,3 +89,11 @@ def test_forsiden_viser_besked_uden_statistik(client, monkeypatch):
+     monkeypatch.setattr(webapp.db, "godkendelse_pr_dag", lambda beholder_id=None: [])
+     html = client.get("/").get_data(as_text=True)
+     assert "Ingen gennemførte gnidninger endnu" in html
++
++
++def test_gammel_x_api_key_header_virker_ikke_laengere(client):
++    assert client.get("/api/status", headers={"X-API-Key": "testnoegle"}).status_code == 401
++
++
++def test_andet_skema_end_bearer_afvises(client):
++    assert client.get("/api/status", headers={"Authorization": "Basic testnoegle"}).status_code == 401
+diff --git a/kode/tests/test_config.py b/kode/tests/test_config.py
+new file mode 100644
+index 0000000..d86bfda
+--- /dev/null
++++ b/kode/tests/test_config.py
+@@ -0,0 +1,39 @@
++"""Tests af config.py: standardværdier, YAML-fil og fejlhåndtering."""
++import pytest
++
++import config
++
++
++def test_manglende_fil_giver_standardvaerdier(tmp_path):
++    assert config.load(tmp_path / "findes_ikke.yaml") == config.DEFAULTS
++
++
++def test_yaml_overskriver_kun_de_nøgler_den_indeholder(tmp_path):
++    fil = tmp_path / "c.yaml"
++    fil.write_text("pump_seconds: 0.8\nhand_cm: 15\n", encoding="utf-8")
++    cfg = config.load(fil)
++    assert cfg["pump_seconds"] == 0.8 and cfg["hand_cm"] == 15
++    assert cfg["lockout_s"] == config.DEFAULTS["lockout_s"]
++
++
++def test_ukendte_noegler_ignoreres(tmp_path):
++    fil = tmp_path / "c.yaml"
++    fil.write_text("noget_helt_andet: 1\n", encoding="utf-8")
++    assert config.load(fil) == config.DEFAULTS
++
++
++def test_tom_fil_giver_standardvaerdier(tmp_path):
++    fil = tmp_path / "c.yaml"
++    fil.write_text("", encoding="utf-8")
++    assert config.load(fil) == config.DEFAULTS
++
++
++def test_fil_der_ikke_er_noegle_vaerdi_giver_fejl(tmp_path):
++    fil = tmp_path / "c.yaml"
++    fil.write_text("- a\n- b\n", encoding="utf-8")
++    with pytest.raises(ValueError):
++        config.load(fil)
++
++
++def test_den_rigtige_config_yaml_har_samme_noegler_som_standard():
++    assert set(config.load()) == set(config.DEFAULTS)
+diff --git a/kode/tests/test_klient.py b/kode/tests/test_klient.py
+new file mode 100644
+index 0000000..41fa8dc
+--- /dev/null
++++ b/kode/tests/test_klient.py
+@@ -0,0 +1,40 @@
++"""Tests af klient.py: requests erstattes af en falsk, så ingen server er nødvendig."""
++import klient
++
++
++class FalskSvar:
++    def __init__(self, data, status=200):
++        self.data, self.status = data, status
++
++    def raise_for_status(self):
++        if self.status >= 400:
++            raise RuntimeError(f"HTTP {self.status}")
++
++    def json(self):
++        return self.data
++
++
++def test_hent_sender_bearer_token_og_bruger_ca(monkeypatch):
++    set_ = {}
++
++    def falsk_get(url, headers, verify, timeout):
++        set_.update(url=url, headers=headers, verify=verify)
++        return FalskSvar([{"ok": True}])
++
++    monkeypatch.setattr(klient, "TOKEN", "hemmelig")
++    monkeypatch.setattr(klient, "URL", "https://server:8000")
++    monkeypatch.setattr(klient.requests, "get", falsk_get)
++    assert klient.hent("/api/status") == [{"ok": True}]
++    assert set_["url"] == "https://server:8000/api/status"
++    assert set_["headers"] == {"Authorization": "Bearer hemmelig"}
++    assert set_["verify"] == klient.CA
++
++
++def test_hent_giver_fejl_ved_401(monkeypatch):
++    monkeypatch.setattr(klient.requests, "get", lambda *a, **k: FalskSvar([], status=401))
++    try:
++        klient.hent("/api/status")
++    except RuntimeError as e:
++        assert "401" in str(e)
++    else:
++        raise AssertionError("burde have givet fejl")
+diff --git a/kode/web/app.py b/kode/web/app.py
+index 5fc5b22..8e3d927 100644
+--- a/kode/web/app.py
++++ b/kode/web/app.py
+@@ -1,5 +1,6 @@
+-"""Flask: website med søjlediagrammer (spritniveau og gnidninger pr. dag) + JSON-API med API-nøgle.
+-Kør: API_KEY=hemmelig python3 app.py   (se README for miljøvariabler til databasen)"""
++"""Flask: website med søjlediagrammer (spritniveau og gnidninger pr. dag) + JSON-API med bearer token.
++Kør: API_KEY=hemmelig python3 app.py   (tokenet sendes som  Authorization: Bearer hemmelig)
++      (se README for miljøvariabler til databasen)"""
+ import hmac
+ import json
+ import os
+@@ -60,8 +61,9 @@ def index():
+ 
+ 
+ def require_key():
+-    given = request.headers.get("X-API-Key", "")
+-    if not API_KEY or not hmac.compare_digest(given, API_KEY):
++    """Kræver headeren  Authorization: Bearer <token>  og sammenligner tokenet med API_KEY."""
++    schema, _, token = request.headers.get("Authorization", "").partition(" ")
++    if schema.lower() != "bearer" or not API_KEY or not hmac.compare_digest(token.encode(), API_KEY.encode()):
+         abort(401)
+ 
+ 
