@@ -97,3 +97,10 @@ def test_gammel_x_api_key_header_virker_ikke_laengere(client):
 
 def test_andet_skema_end_bearer_afvises(client):
     assert client.get("/api/status", headers={"Authorization": "Basic testnoegle"}).status_code == 401
+
+
+def test_egen_beholder_er_sort_under_graensen(monkeypatch):
+    monkeypatch.setattr(webapp.db, "BEHOLDER_ID", 1)
+    raekker = [{"hospital": "A", "lokale": "1", "indhold": 5, "lav": True, "beholder_id": 1},
+               {"hospital": "B", "lokale": "2", "indhold": 5, "lav": True, "beholder_id": 2}]
+    assert list(webapp.build_figure(raekker).data[0].marker.color) == ["#000000", "#e5484d"]
