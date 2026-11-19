@@ -1,5 +1,6 @@
-"""Flask: website med søjlediagrammer (spritniveau og gnidninger pr. dag) + JSON-API med API-nøgle.
-Kør: API_KEY=hemmelig python3 app.py   (se README for miljøvariabler til databasen)"""
+"""Flask: website med søjlediagrammer (spritniveau og gnidninger pr. dag) + JSON-API med bearer token.
+Kør: API_KEY=hemmelig python3 app.py   (tokenet sendes som  Authorization: Bearer hemmelig)
+      (se README for miljøvariabler til databasen)"""
 import hmac
 import json
 import os
@@ -60,8 +61,9 @@ def index():
 
 
 def require_key():
-    given = request.headers.get("X-API-Key", "")
-    if not API_KEY or not hmac.compare_digest(given, API_KEY):
+    """Kræver headeren  Authorization: Bearer <token>  og sammenligner tokenet med API_KEY."""
+    schema, _, token = request.headers.get("Authorization", "").partition(" ")
+    if schema.lower() != "bearer" or not API_KEY or not hmac.compare_digest(token.encode(), API_KEY.encode()):
         abort(401)
 
 

@@ -7,6 +7,8 @@ RAEKKER = [
     {"hospital": "Riget", "lokale": "A1", "indhold": 80, "lav": False},
     {"hospital": "Riget", "lokale": "B2", "indhold": 10, "lav": True},
 ]
+BEARER = {"Authorization": "Bearer testnoegle"}
+
 DAGE = [
     {"dag": "2026-11-17", "antal": 3, "godkendte": 2, "andel": 66.7},
     {"dag": "2026-11-18", "antal": 2, "godkendte": 1, "andel": 50.0},
@@ -29,25 +31,25 @@ def test_status_uden_noegle_giver_401(client):
 
 
 def test_status_med_forkert_noegle_giver_401(client):
-    r = client.get("/api/status", headers={"X-API-Key": "forkert"})
+    r = client.get("/api/status", headers={"Authorization": "Bearer forkert"})
     assert r.status_code == 401
 
 
 def test_status_med_rigtig_noegle_giver_data(client):
-    r = client.get("/api/status", headers={"X-API-Key": "testnoegle"})
+    r = client.get("/api/status", headers=BEARER)
     assert r.status_code == 200
     assert r.get_json()[0]["indhold"] == 80
 
 
 def test_historik_kraever_noegle(client):
     assert client.get("/api/historik/1").status_code == 401
-    r = client.get("/api/historik/1", headers={"X-API-Key": "testnoegle"})
+    r = client.get("/api/historik/1", headers=BEARER)
     assert r.get_json() == [{"id": 1}]
 
 
 def test_uden_konfigureret_noegle_afvises_alt(monkeypatch, client):
     monkeypatch.setattr(webapp, "API_KEY", "")
-    r = client.get("/api/status", headers={"X-API-Key": ""})
+    r = client.get("/api/status", headers={"Authorization": "Bearer "})
     assert r.status_code == 401
 
 
@@ -59,20 +61,20 @@ def test_soejlediagram_er_roed_ved_lavt_niveau():
 
 def test_statistik_kraever_noegle(client):
     assert client.get("/api/statistik/1").status_code == 401
-    r = client.get("/api/statistik/1", headers={"X-API-Key": "testnoegle"})
+    r = client.get("/api/statistik/1", headers=BEARER)
     assert r.status_code == 200
     assert r.get_json()[0]["andel"] == 66.7
 
 
 def test_travle_dage_bruger_min_fra_url(client):
-    r = client.get("/api/travle-dage/1?min=3", headers={"X-API-Key": "testnoegle"})
+    r = client.get("/api/travle-dage/1?min=3", headers=BEARER)
     assert r.get_json() == [{"min": 3, "id": 1}]
-    r = client.get("/api/travle-dage/1", headers={"X-API-Key": "testnoegle"})
+    r = client.get("/api/travle-dage/1", headers=BEARER)
     assert r.get_json() == [{"min": 5, "id": 1}]      # standard
 
 
 def test_travle_dage_afviser_ugyldig_min(client):
-    r = client.get("/api/travle-dage/1?min=0", headers={"X-API-Key": "testnoegle"})
+    r = client.get("/api/travle-dage/1?min=0", headers=BEARER)
     assert r.status_code == 400
 
 
@@ -87,3 +89,11 @@ def test_forsiden_viser_besked_uden_statistik(client, monkeypatch):
     monkeypatch.setattr(webapp.db, "godkendelse_pr_dag", lambda beholder_id=None: [])
     html = client.get("/").get_data(as_text=True)
     assert "Ingen gennemførte gnidninger endnu" in html
+
+
+def test_gammel_x_api_key_header_virker_ikke_laengere(client):
+    assert client.get("/api/status", headers={"X-API-Key": "testnoegle"}).status_code == 401
+
+
+def test_andet_skema_end_bearer_afvises(client):
+    assert client.get("/api/status", headers={"Authorization": "Basic testnoegle"}).status_code == 401

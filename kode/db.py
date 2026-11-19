@@ -13,6 +13,8 @@ from contextlib import closing
 
 import psycopg2
 
+from config import CFG
+
 
 def _load_env():
     """Læser KEY=værdi fra filen .env ved siden af db.py (hvis den findes).
@@ -46,7 +48,7 @@ VID_DB = os.getenv("PG_DB_VIDEO", "video")
 BEHOLDER_ID = int(os.getenv("BEHOLDER_ID", "1"))
 HOSPITAL = os.getenv("HOSPITAL", "Rigshospitalet")
 LOKALE = os.getenv("LOKALE", "Stue 42, Biokemisk afd.")
-LAV_GRAENSE = int(os.getenv("LAV_GRAENSE", "20"))
+LAV_GRAENSE = int(os.getenv("LAV_GRAENSE", CFG["lav_graense"]))
 
 
 def _conn(dbname):

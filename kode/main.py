@@ -9,6 +9,7 @@ import paho.mqtt.client as mqtt
 from gpiozero import DistanceSensor, OutputDevice
 
 import db
+from config import CFG
 from kamera import open_camera
 from vision import is_rubbing
 
@@ -21,19 +22,19 @@ MQTT_USER = os.getenv("MQTT_USER", "pi")
 MQTT_PASS = os.getenv("MQTT_PASS", "")
 
 PUMP_PIN = 17             # GPIO17 (pin 11) -> R1 220 ohm -> base på TIP41C, der tænder pumpen
-PUMP_SECONDS = float(os.getenv("PUMP_SECONDS", "0.5"))   # hvor længe pumpen kører pr. dosis
-PUMP_MAX_S = 3.0          # sikkerhed: pumpen må aldrig køre længere (ingen tørkørsel)
+PUMP_SECONDS = float(os.getenv("PUMP_SECONDS", CFG["pump_seconds"]))   # hvor længe pumpen kører pr. dosis (config.yaml)
+PUMP_MAX_S = float(CFG["pump_max_s"])          # sikkerhed: pumpen må aldrig køre længere (ingen tørkørsel)
 
 # Hånddetektion (HC-SR04 direkte på Pi'en)
 HAND_TRIG_PIN = 23        # GPIO23 (pin 16)
 HAND_ECHO_PIN = 24        # GPIO24 (pin 18) - via spændingsdeler 1k/2k!
-HAND_CM = 20.0            # hånd tættere end dette udløser
-HAND_MIN_CM = 2.0         # HC-SR04 kan ikke måle under ca. 2 cm: sådan en måling er en fejl og ignoreres
-HAND_HITS = 3             # på hinanden følgende målinger (ca. 0,3 s)
-LOCKOUT_S = 5.0           # pause efter udløsning
+HAND_CM = float(CFG["hand_cm"])            # hånd tættere end dette udløser
+HAND_MIN_CM = float(CFG["hand_min_cm"])         # HC-SR04 kan ikke måle under ca. 2 cm: sådan en måling er en fejl og ignoreres
+HAND_HITS = int(CFG["hand_hits"])             # på hinanden følgende målinger (ca. 0,3 s)
+LOCKOUT_S = float(CFG["lockout_s"])           # pause efter udløsning
 
-RUB_REQUIRED_S = 5.0      # samlet tid med gnidning for godkendelse
-SESSION_TIMEOUT_S = 15.0  # max varighed af en session
+RUB_REQUIRED_S = float(CFG["rub_required_s"])      # samlet tid med gnidning for godkendelse
+SESSION_TIMEOUT_S = float(CFG["session_timeout_s"])  # max varighed af en session
 
 db.init()
 
