@@ -18,12 +18,18 @@ API_KEY = os.getenv("API_KEY", "")
 BG = "#272b34"
 
 
+def soejle_farve(r):
+    if r.get("beholder_id") == db.BEHOLDER_ID:
+        return "#e1e7f0" if r["lav"] else "#4c8dff"
+    return "#e5484d" if r["lav"] else "#30a46c"
+
+
 def build_figure(rows):
-    """Søjle pr. beholder; rød hvis niveauet er under grænsen, ellers grøn."""
+    """Søjle pr. beholder; farven vælges af soejle_farve."""
     labels = [f'{r["hospital"]}, {r["lokale"]}' for r in rows]
     values = [r["indhold"] for r in rows]
-    colors = ["#e5484d" if r["lav"] else "#30a46c" for r in rows]
-    fig = go.Figure(go.Bar(x=labels, y=values, marker_color=colors,
+    colors = [soejle_farve(r) for r in rows]
+    fig = go.Figure(go.Bar(x=labels, y=values, marker_color=colors, marker_line_color="#ffffff", marker_line_width=1,
                            text=[f"{v} %" for v in values], textposition="outside",
                            hovertemplate="%{x}<br>%{y} %<extra></extra>"))
     fig.add_hline(y=db.LAV_GRAENSE, line_dash="dash", line_color="#f5a524",
