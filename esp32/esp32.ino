@@ -33,7 +33,7 @@ const int LED_PIN = 26;      // grøn LED + 330 ohm
 
 // ---------- Parametre ----------
 const unsigned long LEVEL_INTERVAL_MS = 3600000UL;  // hver time
-const unsigned long SERIAL_BAUD = 921600;           // sæt Serial Monitor til samme hastighed
+const unsigned long SERIAL_BAUD = 115200;           // sæt Serial Monitor til samme hastighed
 const int LEVEL_TRIES = 10;                         // max antal forsøg på at måle niveauet
 const int PULSES = 3;                               // antal impulser (LED-blink og vibrationer sammen)
 const unsigned long PULSE_ON_MS = 450;              // tændt pr. impuls (længere = kraftigere vibration)
