@@ -56,6 +56,7 @@ topic readwrite sprit/#
 user esp32
 topic write sprit/level
 topic read sprit/feedback
+topic read sprit/kommando
 EOT
   chown mosquitto:mosquitto /etc/mosquitto/acl; chmod 600 /etc/mosquitto/acl
 

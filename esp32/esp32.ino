@@ -104,6 +104,11 @@ void onMessage(char* topic, byte* payload, unsigned int len) {
   String s; for (unsigned int i = 0; i < len; i++) s += (char)payload[i];
   s.replace(" ", "");
   Serial.print("Modtaget "); Serial.print(topic); Serial.print(": "); Serial.println(s);
+    if (String(topic) == "sprit/kommando") {
+    if (millis() < 10000) return;   // ignorer gemte beskeder lige efter opstart, ellers kan den genstarte i løkke
+    if (s == "genstart") { Serial.println("Genstarter..."); delay(200); ESP.restart(); }
+    return;
+  }
   if (String(topic) == "sprit/feedback" && s.indexOf("\"approved\":true") >= 0) {
     unsigned long now = millis();
     pulseState = true;                                     // første impuls starter nu
@@ -141,6 +146,7 @@ void connectMqtt() {
     if (ok) {
       Serial.println("OK");
       mqtt.subscribe("sprit/feedback");
+            mqtt.subscribe("sprit/kommando");
     } else {
       Serial.print("fejl rc="); Serial.print(mqtt.state());   // 5 = forkert bruger/kodeord eller ACL
 #if USE_TLS
