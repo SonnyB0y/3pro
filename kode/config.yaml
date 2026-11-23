@@ -4,7 +4,7 @@ lav_graense: 20        # procent: under dette er beholderen ved at løbe tør
 hand_cm: 20.0          # hånd tættere end dette (cm) udløser en dosering
 hand_min_cm: 2.0       # HC-SR04 kan ikke måle under ca. 2 cm: sådan en måling ignoreres
 hand_hits: 3           # på hinanden følgende målinger (ca. 0,3 s)
-lockout_s: 5.0         # pause efter en dosering (sekunder)
+lockout_s: 8.0         # pause EFTER en session er slut, før en ny hånd kan udløse (sekunder)
 pump_seconds: 0.5      # hvor længe pumpen kører pr. dosis (sekunder)
 pump_max_s: 3.0        # sikkerhed: pumpen må aldrig køre længere
 rub_required_s: 5.0    # samlet tid med gnidning for godkendelse (sekunder)

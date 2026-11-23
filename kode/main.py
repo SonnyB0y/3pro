@@ -50,6 +50,7 @@ hand_sensor = DistanceSensor(echo=HAND_ECHO_PIN, trigger=HAND_TRIG_PIN,
                              max_distance=1.0, queue_len=3, pin_factory=factory)
 
 busy = threading.Lock()
+last_end = 0.0   # hvornår den sidste session sluttede: pausen før næste hånd tæller herfra
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="pi-node")
 
 
@@ -65,6 +66,7 @@ def dispense():
 
 def session():
     """Én hel spritning: giv sprit og vurder gnidning live. Der gemmes ingen video eller billeder (GDPR)."""
+    global last_end
     if not busy.acquire(blocking=False):
         return
     try:
@@ -104,17 +106,18 @@ def session():
                        json.dumps({"approved": approved, "rub_s": round(rub_s, 1)}), qos=1)
         print(f"Session {sid}: gnidning {rub_s:.1f}s, godkendt={approved}")
     finally:
+        last_end = time.time()   # pausen (LOCKOUT_S) starter, når sessionen er slut
         busy.release()
 
 
 def hand_loop():
     """Poller ultralydssensoren; starter en session når en hånd er tæt på."""
-    hits, last = 0, 0.0
+    hits = 0
     while True:
         cm = hand_sensor.distance * 100
         hits = hits + 1 if HAND_MIN_CM <= cm < HAND_CM else 0
-        if hits >= HAND_HITS and time.time() - last > LOCKOUT_S and not busy.locked():
-            hits, last = 0, time.time()
+        if hits >= HAND_HITS and time.time() - last_end > LOCKOUT_S and not busy.locked():
+            hits = 0
             print(f"Hånd registreret ({cm:.1f} cm)")
             threading.Thread(target=session, daemon=True).start()
         time.sleep(0.1)
