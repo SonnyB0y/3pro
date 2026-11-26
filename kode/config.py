@@ -13,7 +13,7 @@ DEFAULTS = {
     "hand_cm": 20.0,
     "hand_min_cm": 2.0,
     "hand_hits": 3,
-    "lockout_s": 5.0,
+    "lockout_s": 8.0,
     "pump_seconds": 0.5,
     "pump_max_s": 3.0,
     "rub_required_s": 5.0,
