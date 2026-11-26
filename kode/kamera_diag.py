@@ -11,7 +11,7 @@ SEK = float(sys.argv[1]) if len(sys.argv) > 1 else 12.0
 cap = open_camera()
 prev = None
 start = time.time()
-print("tid_s  hud_%  bevaegelse_%  (grænse: hud > %.0f %%, bevægelse > %.0f %%)" % (vision.SKIN_MIN_FRAC * 100, vision.MOVE_MIN * 100))
+print("tid_s  hud_pct  bevaegelse_pct  (grænse: hud > %.0f pct, bevægelse > %.0f pct)" % (vision.SKIN_MIN_FRAC * 100, vision.MOVE_MIN * 100))
 try:
     while time.time() - start < SEK:
         ok, frame = cap.read()
