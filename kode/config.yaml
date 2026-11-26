@@ -8,4 +8,5 @@ lockout_s: 5.0         # pause efter en dosering (sekunder)
 pump_seconds: 0.5      # hvor længe pumpen kører pr. dosis (sekunder)
 pump_max_s: 3.0        # sikkerhed: pumpen må aldrig køre længere
 rub_required_s: 5.0    # samlet tid med gnidning for godkendelse (sekunder)
+kamera_opvarmning_s: 1.5   # kameraet kasserer billeder så længe, mens eksponering og hvidbalance falder til ro (sekunder)
 session_timeout_s: 15.0  # max varighed af en session (sekunder)

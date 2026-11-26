@@ -18,6 +18,7 @@ DEFAULTS = {
     "pump_max_s": 3.0,
     "rub_required_s": 5.0,
     "session_timeout_s": 15.0,
+    "kamera_opvarmning_s": 1.5,
 }
 
 
