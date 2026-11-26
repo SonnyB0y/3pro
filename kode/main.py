@@ -29,7 +29,8 @@ PUMP_MAX_S = float(CFG["pump_max_s"])          # sikkerhed: pumpen må aldrig k�
 HAND_TRIG_PIN = 23        # GPIO23 (pin 16)
 HAND_ECHO_PIN = 24        # GPIO24 (pin 18) - via spændingsdeler 1k/2k!
 HAND_CM = float(CFG["hand_cm"])            # hånd tættere end dette udløser
-HAND_MIN_CM = float(CFG["hand_min_cm"])         # HC-SR04 kan ikke måle under ca. 2 cm: sådan en måling er en fejl og ignoreres
+# HC-SR04 kan ikke måle under ca. 2 cm: sådan en måling er en fejl og ignoreres
+HAND_MIN_CM = float(CFG["hand_min_cm"])
 HAND_HITS = int(CFG["hand_hits"])             # på hinanden følgende målinger (ca. 0,3 s)
 LOCKOUT_S = float(CFG["lockout_s"])           # pause efter udløsning
 
