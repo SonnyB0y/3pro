@@ -5,7 +5,7 @@ import numpy as np
 
 # Hånddetektion i kamerabilledet
 SKIN_MIN_FRAC = 0.04      # min. andel af billedet der skal være hud (hænder i billedet)
-MOVE_MIN = 0.05           # kalibreret: stille <= 0,6 %, gnidning 7,7-60 %; min. andel af hudpixels, der ændrer sig mellem frames (bevægelse)
+MOVE_MIN = 0.25          # kalibreret 26/11 med kamera_diag.py: stille hånd <= 1 %, hånd der justeres op til 26 %, gnidning typisk 50-90 %; min. andel af hudpixels, der ændrer sig mellem frames
 SKIN_LO = (0, 133, 77)    # YCrCb nedre grænse for hud
 SKIN_HI = (255, 173, 127) # YCrCb øvre grænse for hud
 

@@ -36,6 +36,7 @@ LOCKOUT_S = float(CFG["lockout_s"])           # pause efter udløsning
 
 RUB_REQUIRED_S = float(CFG["rub_required_s"])      # samlet tid med gnidning for godkendelse
 SESSION_TIMEOUT_S = float(CFG["session_timeout_s"])  # max varighed af en session
+WARMUP_S = float(CFG["kamera_opvarmning_s"])         # kameraet kasserer billeder, mens eksponeringen falder til ro
 
 db.init()
 
@@ -79,6 +80,9 @@ def session():
         client.publish("sprit/status", json.dumps({"dispensed": True}), qos=1)
 
         cap = open_camera()
+        t_warm = time.time()
+        while time.time() - t_warm < WARMUP_S:   # kassér billeder: eksponering og hvidbalance ændrer sig lige efter start
+            cap.read()
         rub_s, prev, approved = 0.0, None, False
         t_start = last = time.time()
 
