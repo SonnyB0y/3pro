@@ -53,3 +53,12 @@ def test_godkendelse_pr_dag_kalder_den_gemte_procedure(falsk):
     forb = falsk([(datetime.date(2026, 11, 18), 2, 1, Decimal("50.0"))])
     assert db.godkendelse_pr_dag(1) == [dict(dag="2026-11-18", antal=2, godkendte=1, andel=50.0)]
     assert "godkendelse_pr_dag(%s)" in forb.sql and forb.params == (1,)
+
+
+@pytest.mark.parametrize("indgang, forventet", [
+    (42, 42), ("42", 42), ("42.5", 42), (" 7 ", 7), (100, 100), (0, 0),
+    ("abc", None), ("-5", None), ("101", None), ("", None), (None, None), ("12; DROP TABLE x", None),
+])
+def test_parse_pct(indgang, forventet):
+    """Regex-tjekket accepterer kun tal 0-100 og afviser alt andet."""
+    assert db.parse_pct(indgang) == forventet

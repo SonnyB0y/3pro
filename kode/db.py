@@ -9,6 +9,7 @@ Grænse for "ved at løbe tør" i procent:
   LAV_GRAENSE (20)
 """
 import os
+import re
 from contextlib import closing
 
 import psycopg2
@@ -146,6 +147,20 @@ def init():
 
 
 # ---------- Spritniveau ----------
+# Et niveau skal se ud som et tal på 0-100 (evt. med decimaler), fx "42" eller "42.5".
+PCT_MOENSTER = re.compile(r"^\d{1,3}(\.\d+)?$")
+
+
+def parse_pct(vaerdi):
+    """Tjekker en niveau-værdi fra MQTT med et regulært udtryk og returnerer et helt tal 0-100.
+    Ugyldige værdier (tekst, negative tal, over 100) giver None, så en forkert besked kan ignoreres."""
+    tekst = str(vaerdi).strip()
+    if not PCT_MOENSTER.match(tekst):
+        return None
+    pct = round(float(tekst))
+    return pct if 0 <= pct <= 100 else None
+
+
 def log_level(indhold):
     """Gemmer en ny måling (historik). indhold = fyldning i procent (0-100)."""
     with closing(_conn(INV_DB)) as c, c, c.cursor() as cur:
