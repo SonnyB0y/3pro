@@ -83,7 +83,8 @@ def session():
 
         cap = open_camera()
         t_warm = time.time()
-        while time.time() - t_warm < WARMUP_S:   # kassér billeder: eksponering og hvidbalance ændrer sig lige efter start
+        # kassér billeder: eksponering og hvidbalance ændrer sig lige efter start
+        while time.time() - t_warm < WARMUP_S:
             cap.read()
         rub_s, prev, approved = 0.0, None, False
         t_start = last = time.time()
