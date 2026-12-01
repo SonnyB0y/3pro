@@ -145,7 +145,10 @@ def on_message(c, userdata, msg):
         if msg.retain:   # gemt besked fra brokeren (fx ved opstart): vis den, men log den ikke igen
             print(f"Niveau (gemt besked, ikke logget): {data}")
             return
-        pct = round(float(data["pct"]))
+        pct = db.parse_pct(data["pct"])
+        if pct is None:
+            print(f"Ugyldigt niveau ignoreret: {data}")
+            return
         print(f"Niveau modtaget: {pct} %")
         db.log_level(pct)                          # historik i sprit_tilstand
         if pct <= db.LAV_GRAENSE:

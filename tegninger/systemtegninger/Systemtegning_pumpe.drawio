@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Netværk" id="sprit-net">
-    <mxGraphModel dx="1016" dy="755" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="800" math="0" shadow="0">
+    <mxGraphModel dx="1224" dy="910" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="800" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -31,7 +31,7 @@
         <mxCell id="c19" parent="1" style="ellipse;shape=cloud;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;" value="&lt;b&gt;Internet&lt;/b&gt;" vertex="1">
           <mxGeometry height="100" width="150" x="1505" y="360" as="geometry" />
         </mxCell>
-        <mxCell id="c20" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;spacingLeft=8;verticalAlign=top;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" value="&lt;b&gt;Sikkerhed:&lt;/b&gt;&lt;br&gt;1) VLAN-segmentering (10/20/30)&lt;br&gt;2) ACL IOT-IN på 3750 (Vlan10)&lt;br&gt;3) NAT/PAT på 1941&lt;br&gt;4) OSPF med MD5-autentificering&lt;br&gt;5) MQTT med TLS og login&lt;br&gt;6) UFW, fail2ban og SSH kun med nøgler&lt;br&gt;7) PostgreSQL kun på localhost&lt;br&gt;8) Krypteret backup (gpg) til VLAN 30" vertex="1">
+        <mxCell id="c20" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;spacingLeft=8;verticalAlign=top;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" value="&lt;b&gt;Sikkerhed:&lt;/b&gt;&lt;br&gt;1) VLAN-segmentering (10/20/30)&lt;br&gt;2) ACL IOT-IN på 3750 (Vlan10)&lt;br&gt;3) NAT/PAT på 1941&lt;br&gt;4) OSPF med MD5-autentificering&lt;br&gt;5) MQTT med TLS og login&lt;br&gt;6) UFW, fail2ban og SSH kun med nøgler&lt;br&gt;7) PostgreSQL kun på localhost&lt;br&gt;8) Krypteret backup til VLAN 30" vertex="1">
           <mxGeometry height="200" width="520" x="920" y="550" as="geometry" />
         </mxCell>
         <mxCell id="c21" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;spacingLeft=8;verticalAlign=top;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=2;" value="Dataflow: ESP32 sender væskeniveau (MQTT med TLS) via accesspointet til Pi&#39;en.&lt;br&gt;Pi&#39;en registrerer en hånd (ultralyd), aktiverer pumpen, vurderer gnidning med kameraet&lt;br&gt;(billeder gemmes ikke) og sender feedback, så ESP32 vibrerer. Data logges i PostgreSQL&lt;br&gt;og backes op hver nat kl. 00:01 til backup-serveren i VLAN 30." vertex="1">
